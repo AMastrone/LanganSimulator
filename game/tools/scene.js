@@ -12,3 +12,11 @@ window.c1=async(pick,mode='quiet')=>{T_.log=[];const s=RIG;if(!Q.cur){MIS.C1(1)}
  if(mode==='loud'){P.x=at(26,-13.5)[0];P.z=at(26,-13.5)[1];await FF(4,{stop:()=>!K().length})}
  for(let i=0;i<9&&K().length;i++){const g=K()[0];P.sneak=true;g.sus=0;P.x=g.x-Math.sin(g.yaw)*1.3;P.z=g.z-Math.cos(g.yaw)*1.3;P.y=g.y;await FF(.07);const r=Q.interact();if(r&&/sleep/.test(r.t)){pr++;r.f()}else np++;await FF(.2)}
  const t0=G.time;P.hp=100;const r=await FF(70,{bot:1,pick,tele:true,max:30000,stop:()=>!Q.cur});const F=G.flags;return{pr,np,done:Q.has('C1'),owes:F.joseOwes,dead:F.joseDead,sub:F.sub,lock:F.lock,strike:F.strike,cash:G.cash,cur:Q.cur&&Q.cur.id,lo:UI.ot,L:dump()}};
+
+/* contact sheets: SH(n cols) then SH.add(label), SH.show() */
+window.SH=(cols=4,w=250,h=188)=>{SH.c=document.createElement('canvas');SH.L=[];SH.k=[cols,w,h]};
+SH.add=t=>{const[,w,h]=SH.k;R3.render(W.scene,CAM.cam);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=$('gl');x.drawImage(g,0,0,g.width,g.height,0,0,w,h);x.fillStyle='#000a';x.fillRect(0,h-15,w,15);x.fillStyle='#fff';x.font='12px Arial';x.fillText(t,4,h-4);SH.L.push(c)};
+SH.show=()=>{const[n,w,h]=SH.k,c=SH.c;c.width=n*w;c.height=Math.ceil(SH.L.length/n)*h;const x=c.getContext('2d');SH.L.forEach((q,i)=>x.drawImage(q,i%n*w,(i/n|0)*h));c.id='sheet';c.style.cssText='position:fixed;left:0;top:0;z-index:999;max-width:100vw;max-height:100vh';const o=document.getElementById('sheet');if(o)o.remove();document.body.append(c)};
+/* play through dialogue at full length, one picture a line */
+window.watch=async(sec,o={})=>{let last='';const t0=T_.real.now();for(let s=0;s<sec;s+=.5){await FF(.5,{bot:0});if(G.p&&o.god!==false)G.p.hp=100;const d=document.querySelector('#dlg'),t=d?d.innerText.slice(0,42).replace(/\n/g,' '):'';if(t&&t!==last){last=t;await FF(o.at||1);SH.add(t);UI.adv=1}const c=document.querySelector('#cho');if(c)c.querySelectorAll('div')[o.pick||0].dispatchEvent(new MouseEvent('click',{bubbles:true}));if(o.stop&&o.stop()||T_.real.now()-t0>(o.max||38000))break}};
+window.pre=async(p,pick=0,sec=60)=>{T_.log=[];const f=p();await FF(sec,{bot:1,pick,max:9000,stop:()=>!!Q.cur});const r=await FF(500,{bot:1,pick,max:20000,stop:()=>!Q.cur});return{r,obj:lo,L:dump()}};

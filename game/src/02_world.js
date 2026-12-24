@@ -9,7 +9,7 @@ function initMap(){
   const u=b64(M.h),q=new Uint16Array(u.buffer);MAP.h=new Float32Array(q.length);for(let i=0;i<q.length;i++)MAP.h[i]=q[i]/1000-20;
   MAP.t=b64(M.t);MAP.x1=MAP.x0+(MAP.W-1)*MAP.s;MAP.z1=MAP.z0+(MAP.H-1)*MAP.s;
   // lots added after the map was baked: [x,z,half w,half d,ground height]
-  const NP={plaza:[-177,-56,18,16,2.25],bboard:[-131,-61,9,3,0],fieldS:[-117,-170,53,9.5,2.4],fieldN:[-150,-210,40,17,2.3],noel:[-150,287,27,21,2.2],condo:[-420,-259,25,14,1.5]};
+  const NP={plaza:[-177,-56,18,16,2.25],bboard:[-131,-61,9,3,0],fieldS:[-117,-170,53,9.5,2.4],fieldN:[-150,-210,40,17,2.3],noel:[-150,287,27,21,2.2],condo:[-420,-259,25,14,1.5],gary:[738,176,32,25,2.62],garyrd:[684,165,30,4,0]};
   for(const k in NP){const p=MAP.pads[k]=NP[k];if(!p[4])continue;for(let j=0;j<MAP.H;j++)for(let i=0;i<MAP.W;i++){const x=MAP.x0+i*MAP.s,z=MAP.z0+j*MAP.s,d=Math.hypot(Math.max(0,Math.abs(x-p[0])-p[2]),Math.max(0,Math.abs(z-p[1])-p[3]));if(d<13)MAP.h[j*MAP.W+i]=lerp(p[4],MAP.h[j*MAP.W+i],smooth(2,13,d))}}
 }
 function terrH(x,z){
@@ -34,9 +34,9 @@ function groundAt(x,z,y=999,step=1.1){
 }
 function addTo(map,o,r){const a=Math.floor((o.x-r)/CELL),b=Math.floor((o.x+r)/CELL),c=Math.floor((o.z-r)/CELL),d=Math.floor((o.z+r)/CELL);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const k=key(i+2048,j+2048);let l=map.get(k);if(!l)map.set(k,l=[]);l.push(o)}}
 /* collider: oriented box. rot = yaw (three.js convention) */
-function solid(x,z,hw,hd,rot,y0,y1,tag){const o={x,z,hw,hd,c:Math.cos(rot),s:Math.sin(rot),y0,y1,tag};addTo(W.grid,o,Math.hypot(hw,hd)+1);return o}
-function solidCyl(x,z,r,y0,y1){const o={x,z,r,y0,y1};addTo(W.grid,o,r+1);return o}
-function platform(x,z,hw,hd,rot,y,y2){const o={x,z,hw,hd,c:Math.cos(rot),s:Math.sin(rot),y,y2};addTo(W.plats,o,Math.hypot(hw,hd)+1);return o}
+function solid(x,z,hw,hd,rot,y0,y1,tag){const o={x,z,hw,hd,c:Math.cos(rot),s:Math.sin(rot),y0,y1,tag};if(W.rec)W.rec.push(o);addTo(W.grid,o,Math.hypot(hw,hd)+1);return o}
+function solidCyl(x,z,r,y0,y1){const o={x,z,r,y0,y1};if(W.rec)W.rec.push(o);addTo(W.grid,o,r+1);return o}
+function platform(x,z,hw,hd,rot,y,y2){const o={x,z,hw,hd,c:Math.cos(rot),s:Math.sin(rot),y,y2};if(W.rec)W.rec.push(o);addTo(W.plats,o,Math.hypot(hw,hd)+1);return o}
 const nearCells=(x,z)=>W.grid.get(key(Math.floor(x/CELL)+2048,Math.floor(z/CELL)+2048));
 /* push circle out of colliders; returns accumulated normal or null */
 function collide(p,r,y,h=1.7,bv){
@@ -206,14 +206,17 @@ function treeGeoms(){
     palm:{t:tr(b=>{b.m('wood').cyl(0,-.4,0,.24,6.9,'#8d7657',.17,7).sph(0,6.3,0,.42,'#7c6a41')}),l:G(palm),m:lm(frT),r:.24},
     bush:{l:G(bush),m:lm(frT)}};
 }
+/* empty lots. somebody's gonna build on 'em. who depends on you */
+const SITES=[[304,108],[-1568,92],[840,76],[-56,108],[312,364],[96,84],[-72,12]];
 function buildTrees(){
   const T=treeGeoms(),R=RNG(77),cells={};W.treeG=T;let n=0;
   const put=(k,x,z,s)=>{const so=SPOT.safe_out;if(so&&Math.abs(x-so.x)<9&&z<so.z+3&&z>so.z-110)return;const y=terrH(x,z);const c=Math.floor(x/260)+','+Math.floor(z/260);((cells[c]||(cells[c]={}))[k]||(cells[c][k]=[])).push([x,y,z,s,R()*TAU,T[k].r?solidCyl(x,z,T[k].r*s,y-1,y+5):null]);n++};
-  const ok=(x,z,m)=>roadDist(x,z)>m&&!inPad(x,z,2)&&!W.houses.some(h=>Math.abs(h.x-x)<9&&Math.abs(h.z-z)<9&&dist2(h.x,h.z,x,z)<h.r+m*.5)&&!nearTrail(x,z,2.6);
+  const ok=(x,z,m)=>roadDist(x,z)>m&&!SITES.some(s=>dist2(s[0],s[1],x,z)<18)&&!inPad(x,z,2)&&!W.houses.some(h=>Math.abs(h.x-x)<9&&Math.abs(h.z-z)<9&&dist2(h.x,h.z,x,z)<h.r+m*.5)&&!nearTrail(x,z,2.6);
   for(let x=-2000;x<1420;x+=11)for(let z=-420;z<560;z+=11){const X=x+R()*10-5,Z=z+R()*10-5,d=treeD(X,Z);if(d<.12)continue;const h=terrH(X,Z);if(h<.9)continue;if(R()>d*(X>640&&X<1100?.95:.62))continue;if(!ok(X,Z,2.4))continue;put(R()<.62?'pine':'oak',X,Z,.8+R()*.6);if(X>640&&R()<.75){const a=X+R()*6-3,b=Z+R()*6-3;if(ok(a,b,1.5))put('bush',a,b,.8+R()*.8)}}
   // palms & palmetto along streets and dunes
   W.roads.forEach(r=>{if(!r.m||!r.p)return;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=dist2(a[0],a[1],b[0],b[1]);for(let t=8;t<L;t+=30){const x=lerp(a[0],b[0],t/L),z=lerp(a[1],b[1],t/L),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,s=R()<.5?-1:1,X=x+nx*s*7.8,Z=z+nz*s*7.8;if(R()<.6&&terrH(X,Z)>.8&&ok(X,Z,2))put('palm',X,Z,.85+R()*.4)}}});
   for(let i=0;i<5200;i++){const x=rand2(R,-4300,1400),z=rand2(R,-450,1300),h=terrH(x,z);if(h>1.5&&treeD(x,z)<.2&&ok(x,z,1.5))put(R()<.07?'palm':'bush',x,z,.5+R()*.7)}
+  for(const p of[[714,196],[762,197],[765,158],[711,154],[748,199],[722,201]])put('oak',p[0],p[1],1.25+R()*.35);
   const PADPALM=[[-172,-98],[-172,-158],[-74,-98],[-500,-12],[-380,-12],[-14,-198],[54,-198],[-62,-22],[-30,-22],[-1000,106],[-960,106],[-900,106],[-860,106],[-224,-140],[-300,-582],[196,68]];PADPALM.forEach(p=>put('palm',p[0],p[1],1.05));
   const o=new THREE.Object3D();W.treeCells=[];
   for(const c in cells){const [cx,cz]=c.split(',').map(v=>+v*260+130),G=new THREE.Group();

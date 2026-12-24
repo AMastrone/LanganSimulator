@@ -13,7 +13,7 @@ const VOX={buf:{},cur:null,n:0,
       if(o.pan!==undefined&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=o.pan;n.connect(p);n=p}n.connect(g);g.connect(AUDIO.out);H.s=s;H.dur=b.duration/r;s.onended=()=>{if(!H.off){H.off=1;o.end&&o.end();if(!o.bark)this.duck(0)}};s.start();if(!o.bark)this.duck(1)}).catch(()=>{H.dur=-1});return H},
   duck(on){const A=AUDIO;if(A.mus)A.mus.gain.setTargetAtTime(SET.music*SET.master*.8*(on?.32:1),A.ctx.currentTime,on?.08:.35)},
   rate(w){const c=CAST[w];if(!c||!c.swapped)return 1;const n=c.sn||'x';return[.83,.89,1.12,1.19][(n.length*7+n.charCodeAt(0))%4]},
-  line(w,t,call){return this.play(this.id(w,t),{call:call&&w!=='you',rate:this.rate(w)})},
-  bark(p,t){if(!this.ok()||this.n>1||!p)return;const v=AUDIO.atten(p);if(v<.12)return;let w=p.isPlayer?'you':p.act,k=w&&this.id(w,t);if(!k){const f=p.char&&p.char.s&&p.char.s.fem;p.vx=p.vx??Math.random();const G_=f?['f0','f1']:['m0','m1','m2'],i=p.vx*G_.length|0;for(let j=0;j<G_.length&&!k;j++)k=this.id(G_[(i+j)%G_.length],t);if(!k)k=this.id('m0',t)}if(!k)return;
+  line(w,t,call){let k=this.id(w,t),r=this.rate(w);if(!k&&w==='ghost'){k=this.id('titi',t);r=.84}return this.play(k,{call:call&&w!=='you',rate:r})},
+  bark(p,t){if(!this.ok()||this.n>1||!p)return;const v=AUDIO.atten(p);if(v<.12)return;let w=p.isPlayer?'you':p.act||[p.tag,(p.tag||'').slice(1)].find(q=>CAST[q]),k=w&&this.id(w,t);if(!k){const f=p.char&&p.char.s&&p.char.s.fem;p.vx=p.vx??Math.random();const G_=f?['f0','f1']:['m0','m1','m2'],i=p.vx*G_.length|0;for(let j=0;j<G_.length&&!k;j++)k=this.id(G_[(i+j)%G_.length],t);if(!k)k=this.id('m0',t)}if(!k)return;
     const c=CAM.cam.position,a=Math.atan2(p.x-c.x,p.z-c.z);this.n++;const H=this.play(k,{bark:1,vol:v*.95,pan:clamp(-Math.sin(angDiff(a,CAM.yaw))*.7,-.8,.8),rate:w&&CAST[w]?this.rate(w):.94+(p.vx??.5)*.13,end:()=>this.n--});if(H.dur<0)this.n--}
 };

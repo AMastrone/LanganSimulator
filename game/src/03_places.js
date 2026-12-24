@@ -27,12 +27,13 @@ class Loc{
   done(){const g=this.b.group();this.extra.forEach(e=>g.add(e));g.position.set(this.x,this.y,this.z);g.rotation.y=this.rot;W.scene.add(g);this.g=g;return this}
 }
 let _reb;function rebTex(){return _reb||(_reb=ctex(200,130,(x,w,h)=>{x.fillStyle='#b8202a';x.fillRect(0,0,w,h);const X=(c,t)=>{x.strokeStyle=c;x.lineWidth=t;x.beginPath();x.moveTo(-10,-6.5);x.lineTo(w+10,h+6.5);x.moveTo(w+10,-6.5);x.lineTo(-10,h+6.5);x.stroke()};X('#f4f1ea',32);X('#22306b',23);x.fillStyle='#f4f1ea';const S=(a,b)=>{x.beginPath();for(let i=0;i<10;i++){const r=i%2?3.4:8,q=i*PI/5-PI/2;x.lineTo(a+Math.cos(q)*r,b+Math.sin(q)*r)}x.fill()};S(w/2,h/2);for(let i=1;i<4;i++){const u=i*.145;for(const s of[-1,1])for(const v of[-1,1])S(w/2+s*u*w,h/2+v*u*h)}x.strokeStyle='#f4f1ea';x.lineWidth=5;x.strokeRect(1,1,w-2,h-2)}))}
+let _ita;function itaTex(){return _ita||(_ita=ctex(180,120,(x,w,h)=>{['#1f8a43','#f4f2ea','#c8242c'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(i*w/3,0,w/3+1,h)})}))}
 let _flag;function flagTex(){return _flag||(_flag=ctex(190,100,(x,w,h)=>{for(let i=0;i<13;i++){x.fillStyle=i%2?'#f2ede2':'#b22234';x.fillRect(0,i*h/13,w,h/13+1)}x.fillStyle='#2b3568';x.fillRect(0,0,76,54);x.fillStyle='#fff';for(let r=0;r<5;r++)for(let c=0;c<7;c++)x.fillRect(5+c*10+(r%2)*4,5+r*10,3,3)}))}
 function billboard(x,z,ry,tex){const L=new Loc(x,z,ry);L.m('metal').cyl;L.b.m('metal').cyl(0,-1,0,.5,9.5,'#6b6f73');L.col(0,0,0,1,9,1);L.m('plain').box(0,8,0,16.4,4.6,.5,'#33363a').box(0,7.7,.7,16.4,.12,1,'#555');L.sign(imgTex(tex),0,10.3,.27,16,4.1);L.sign(imgTex(tex),0,10.3,-.27,16,4.1,PI);L.done()}
 function buildPlaces(){
   let L;
   /* ---- BIG BASS CAR WASH ---- */
-  L=new Loc(-122,-128,0);W.carwash=L;{
+  L=new Loc(-122,-128,0);W.carwash=L;W.rec=L.rec=[];{
     L.slab(0,0,96,68,'#8b8d91');
     const T='#cdbfa6',B='#1f55b5',G='#a6e02a';
     // main hall with a drive-through tunnel along z
@@ -56,7 +57,7 @@ function buildPlaces(){
     W.tubeman=new THREE.Mesh(loft([[0,.7,.7],[2,.6,.6],[4,.5,.5],[5.6,.62,.62],[6.6,.5,.5],[7,.05,.05]],10),new THREE.MeshLambertMaterial({color:0xe33b2e}));W.tubeman.position.set(-40,0,27);W.tubeman.castShadow=true;L.extra.push(W.tubeman);
     L.m('shiny').b.cyl(33,0,28,.12,11,'#ccc');L.sign(flagTex(),34.6,9.8,28,3.2,1.8,0,{two:1});
     L.spot('carwash',-14,14);L.spot('wash_in',0,17);L.spot('wash_mid',0,-4);L.spot('wash_out',0,-25);L.spot('bassdoor',-25.6,6);L.spot('bb_war',0,24);L.spot('bb_a',16,10);L.spot('bb_b',-24,14);L.spot('bb_c',20,-22);L.spot('bb_d',-14,-24);
-    L.done();
+    L.done();W.rec=null;
     // rotating brushes
     W.brush=[];const bt=new THREE.MeshLambertMaterial({color:0x1b57d8});[[-3.6,2],[3.6,2],[-3.6,-6],[3.6,-6],[-3.6,-13],[3.6,-13]].forEach(p=>{const g=loft([[0,.8,.8],[1,1,1],[2.6,1.05,1.05],[4.2,.95,.95],[5,.7,.7]],9);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const k=i%2?1.12:.85;pa.setX(i,pa.getX(i)*k);pa.setZ(i,pa.getZ(i)*k)}g.computeVertexNormals();const m=new THREE.Mesh(g,bt);m.position.set(p[0],.3,p[1]);L.g.add(m);W.brush.push(m)});WASH.build(L);
   }
@@ -169,7 +170,7 @@ function buildPlaces(){
     L.m('brick').sbox(-4,0,-14,16,4.2,7,'#8a4f38').sbox(20,0,-4,7,4,12,'#8a4f38').sbox(-22,0,6,6,3.6,10,'#8a4f38');L.m('conc').sbox(2,0,18,20,1.7,8,'#8e8a80').box(-4,4.2,-14,16.6,.3,7.6,'#7a766c').box(20,4,-4,7.6,.3,12.6,'#7a766c').box(-22,3.6,6,6.6,.3,10.6,'#7a766c');[-8,-4,0].forEach(x=>L.m('plain').box(x,0,-10.45,1.8,2.7,.15,'#1b1512'));
     L.m('conc').box(0,.02,2,2.4,.08,44,'#cbbfa4');L.m('shiny').b.cyl(6,0,4,.14,14,'#ddd');L.sign(signTex([['ALABAMA','#b22']],{bg:'#fff'}),7.7,12.6,4,3.2,1.8,0,{two:1});
     L.m('wood').b.add(G_BOX,'#7d6242',-17,2.2,-22,.36,.6,0,2.6,.2,12.6);L.plat(-17,-22,2.6,12.4,4.6,0,.6);
-    L.spot('fort',0,2);L.spot('fort_a',10,10);L.spot('fort_b',-10,-4);L.spot('fort_c',12,-10);L.spot('fort_d',-12,14);{const a=P[2],b=P[3];L.spot('fort_gate',(a[0]+b[0])/2*1.35,(a[1]+b[1])/2*1.35)}L.done();
+    W.fort=L;L.spot('fort_capo',-9,8);L.spot('fort_an',-6,5.4);L.spot('fort_ma',-12.4,5.8);L.spot('fort',0,2);L.spot('fort_a',10,10);L.spot('fort_b',-10,-4);L.spot('fort_c',12,-10);L.spot('fort_d',-12,14);{const a=P[2],b=P[3];L.spot('fort_gate',(a[0]+b[0])/2*1.35,(a[1]+b[1])/2*1.35)}L.done();
   }
   /* ---- AQUARIUM / SEA LAB ---- */
   L=new Loc(1205,78,0);{
@@ -210,7 +211,7 @@ function buildPlaces(){
   L=new Loc(-300,-610,-PI/2);{
     L.slab(0,6,44,30,'#b5ae9d','conc');L.m('metal').sbox(-10,0,-8,18,6,14,'#3b7fa6');L.b.gable(-10,6,-8,19,2.2,15,'#e8e8e4');L.sign(signTex([['DAUPHIN MARINE','#fff'],['FAST BOATS • SLOW FINANCING','#ffd94a',.5]],{bg:'#17344f',w:768}),-10,5.2,-.88,13,2.8);L.win(-14,1,-.95,3,2.2);L.win(-6,1,-.95,3,2.2);
     L.m('wood').box(8,-.4,-36,3,.35,46,'#9c7c55');L.plat(8,-36,3,46,-.02);for(let i=0;i<9;i++)L.b.cyl(8+(i%2?1.4:-1.4),-6,-16-i*5,.16,7.2,'#6b563c');
-    L.spot('boats',-10,2);L.spot('boat_slip',14,-46);L.spot('boat_slip2',2,-46);L.done();
+    W.marina=L;L.spot('boats',-10,2);L.spot('boat_slip',14,-46);L.spot('boat_slip2',2,-46);L.done();
   }
   /* ---- Langham Charters dock (Jose) ---- */
   L=new Loc(-330,-520,-PI/2);{

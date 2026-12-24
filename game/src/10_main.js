@@ -5,8 +5,8 @@ function applyQuality(){const q=SET.quality;R3.setPixelRatio(Math.min(devicePixe
 const START={
   place(spec,x,z,yaw){G.p=new Player(spec,x,z);G.p.yaw=yaw||0;CAM.yaw=yaw||0;G.focus=G.p;Q.populate()},
   begin(){G.state='play';UI.hud(true);UI.wanted();UI.fade(0);lockMouse()},
-  async newGame(spec){await UI.fade(1);G.cash=60;this.place(spec,SPOT.safe_out.x,SPOT.safe_out.z,0);Q.intro()},
-  async load(d){await UI.fade(1);RADIO.stop();Object.assign(G.flags,d.flags);SIDE.subs();Object.assign(G.stats,d.stats);G.cash=d.cash;G.garage=d.garage||[];G.hasSpirit=d.spirit;W.time=d.time;ZONES.forEach(z=>{if(d.turf[z.id]!==undefined)z.o=d.turf[z.id]});this.place(d.spec,d.pos[0],d.pos[1],0);const p=G.p;Object.assign(p.w,d.w);Object.assign(p.clip,d.clip);p.cur=d.cur;p.hp=Math.max(30,d.hp||0);p.armor=d.armor;if(terrH(p.x,p.z)<0){p.x=SPOT.safe_out.x;p.z=SPOT.safe_out.z}p.y=groundAt(p.x,p.z,99,99);Q.loaded();this.begin()}
+  async newGame(spec){await UI.fade(1);G.cash=60;G.flags.r4=1;this.place(spec,SPOT.safe_out.x,SPOT.safe_out.z,0);Q.intro()},
+  async load(d){await UI.fade(1);RADIO.stop();Object.assign(G.flags,d.flags);SIDE.migrate(d);Object.assign(G.stats,d.stats);G.cash=d.cash;G.garage=d.garage||[];G.hasSpirit=d.spirit;W.time=d.time;ZONES.forEach(z=>{if(d.turf[z.id]!==undefined)z.o=d.turf[z.id]});this.place(d.spec,d.pos[0],d.pos[1],0);const p=G.p;Object.assign(p.w,d.w);Object.assign(p.clip,d.clip);p.cur=d.cur;p.hp=Math.max(30,d.hp||0);p.armor=d.armor;if(terrH(p.x,p.z)<0){p.x=SPOT.safe_out.x;p.z=SPOT.safe_out.z}p.y=groundAt(p.x,p.z,99,99);Q.loaded();this.begin()}
 };
 const FP={n:0,t:0,fps:0,ms:0};
 function frame(now){

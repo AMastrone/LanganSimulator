@@ -62,12 +62,13 @@ const WASH={on:0,wz:0,
       const tgt=vz<4.2&&vz>-9?1:0;if((v.foamK||0)>.01||tgt)this.foam(v,damp(v.foamK||0,tgt,vz<-8?2.6:1.1,dt));if(v.dirt>0&&vz<-1)v.dirt=Math.max(0,v.dirt-dt*.35);v.tint&&v.tint()}
     if(AUDIO.washV)AUDIO.washV(v?1:.05);if(!v&&this.fv){}},
   /* the whole ride: conveyor, cameras, jokes */
-  async ride(v){if(this.on)return;const L=W.carwash,cost=Q.cur?0:8;if(cost)G.money(-cost,'The Works');this.on=1;G.ctl=false;G.noExit=true;const X=L.x,Z=L.z,z0=15,z1=-23;v.vx=v.vz=0;v.frozen=1;v.x=X;v.yaw=PI;v.pitch=v.roll=0;v.y=groundAt(X,Z+z0,99,99);let z=z0,t=0;IN.p.KeyE=0;UI.hud(false);const Y=v.y,h=1.2+(v.ride||0),S=[[15,[-6.5,3.2,25],[0,2.4,11]],[7.4,[2.9,1.7,-1.5],[0,h,6]],[3.6,[-3.1,h+1.6,-2.4],[0,h,3]],[-1.2,[0,4.6,7.6],[0,1.2,-5]],[-6,[2.8,1.5,-13.5],[0,h,-6]],[-10.4,[-2.9,h+1.4,-17],[0,h,-9]],[-15,[6.5,2.6,-31],[0,1.8,-18]]];
+  async ride(v){if(this.on)return;ACH.get('wash');const L=W.carwash,cost=Q.cur?0:8;if(cost)G.money(-cost,'The Works');this.on=1;G.ctl=false;G.noExit=true;const X=L.x,Z=L.z,z0=15,z1=-23;v.vx=v.vz=0;v.frozen=1;v.x=X;v.yaw=PI;v.pitch=v.roll=0;v.y=groundAt(X,Z+z0,99,99);let z=z0,t=0;IN.p.KeyE=0;UI.hud(false);const Y=v.y,h=1.2+(v.ride||0),S=[[15,[-6.5,3.2,25],[0,2.4,11]],[7.4,[2.9,1.7,-1.5],[0,h,6]],[3.6,[-3.1,h+1.6,-2.4],[0,h,3]],[-1.2,[0,4.6,7.6],[0,1.2,-5]],[-6,[2.8,1.5,-13.5],[0,h,-6]],[-10.4,[-2.9,h+1.4,-17],[0,h,-9]],[-15,[6.5,2.6,-31],[0,1.8,-18]]];
     let done;const p=new Promise(r=>done=r);let sk=0;this.step=dt=>{t+=dt;const s=sk?9:1.75;z-=dt*s;if(hit('KeyE')||hit('Space'))sk=1;v.x=X;v.z=Z+z;v.y=damp(v.y,groundAt(X,v.z,Y+.6,.6),10,dt);v.yaw=PI;v.f=s;v.sync(dt);let c=S[0];for(const q of S)if(z<=q[0])c=q;CAM.cine={p0:[X+c[1][0],Y+c[1][1],Z+c[1][2]],l0:[X+c[2][0],Y+c[2][1],Z+(c===S[0]||c===S[6]?c[2][2]:lerp(c[2][2],z,.6))],fov:54};if(z<z1)done()};
     if(!Q.cur)setTimeout(()=>this.on&&UI.note(pick(['Big Bass says the pink foam is "medicinal".','That\'s real lemon. A lemon was involved.','If you hear screamin\', that\'s the blower.'])),2500);
     await p;this.step=null;CAM.cine=null;this.on=0;v.frozen=0;v.vz=-5;G.ctl=true;G.noExit=false;UI.hud(true);CAM.yaw=PI;v.hp=v.maxhp;v.dirt=0;v.wax=240;v.tint();if(v.foamM)this.foam(v,0);G.flags.wash=(G.flags.wash||0)+1;for(let i=0;i<26;i++)FX.put(v.x+rand(-1.2,1.2),v.y+rand(.6,2.6),v.z+rand(-2.6,2.6),0,.4,0,'#fff',.16,rand(.4,1.2),0,.1,1);AUDIO.play('spirit');UI.big('WASHED YOUR BASS','#a6e02a',pick(['Smells like lemon and guilt','You can see your cousin in that paint','Shiny enough to get baptized in']),2600)}
 };
 /* ================= new places: plaza, farm, Noel's, condo ================= */
+function billboardless(x,z){const L=new Loc(x,z,-PI/2);L.m('wood').box(-1.3,0,0,.14,1.9,.14,'#6b5238').box(1.3,0,0,.14,1.9,.14,'#6b5238');L.sign(signTex([['GARY\'S FARM','#f7e11e'],['HOGS • DEER • TRESPASSERS','#fff',.5]],{bg:'#3a2a18'}),0,1.7,.09,3,1.2,0,{two:1});L.done()}
 function buildPlaces2(){RIG.build();
   let L;const flat=(L,k,x,z,o)=>L.brk(k,x,z,0,o);
   /* ---- Emperor Plaza ---- */
@@ -84,6 +85,21 @@ function buildPlaces2(){RIG.build();
     const w=new Build().m('shiny');for(let i=0;i<14;i++){const a=(i/13-.5)*4.6;w.add(new THREE.ConeGeometry(.022,.08,4),'#f0c850',Math.sin(a)*.105,.09,-Math.cos(a)*-.0-.005+Math.cos(a)*.1,.5,a,0)}st.head.add(w.group());
     st.g.traverse(m=>{if(!m.isMesh)return;const f=m.material.map&&m.material.map.image&&m.parent===st.head;m.material=new THREE.MeshPhongMaterial({color:0xb98a34,specular:0xffe0a0,shininess:46,emissive:0x2a1a04,map:m.material.map||null,vertexColors:false,side:m.material.side});m.castShadow=true;if(f)m.material.color.set(0xd8b060)});
     const[X,Z]=L.w(0,0);st.g.position.set(X,L.y+5.6,Z);st.g.rotation.y=PI;st.g.scale.setScalar(6.6);W.scene.add(st.g);solidCyl(X,Z,2,L.y+5,L.y+18);W.statue=st}
+  /* ---- Gary's place, back in the pines ---- */
+  L=new Loc(738,176,0);W.gary=L;{
+    L.m('plain').box(0,-.26,0,62,.3,48,'#7a6240').box(-56,-.24,-11,52,.28,5.4,'#8a7048').box(-31,-.23,-11,8,.28,7,'#8a7048');
+    const R='#a3271c';L.room(-4,-10,15,13,5,'wood',R,[[0,0,5,4],[2,3,1.6,2,1.4],[1,0,2.2,2.6]],{fm:'wood',fc:'#8a6a48',ic:'#8a5a3c',n:'barn'});L.m('metal').b.gable(-4,5,-10,16.4,4.4,14.4,'#5e6468');
+    L.m('plain').box(-4,4.1,-3.2,5.4,.22,.14,'#f0ece0').box(-6.6,0,-3.2,.22,4.2,.14,'#f0ece0').box(-1.4,0,-3.2,.22,4.2,.14,'#f0ece0').box(-4,6,-3.4,1.6,1.6,.1,'#f0ece0').box(-4,6.15,-3.36,1.3,1.3,.12,'#2a1c14');for(const s of[-1,1])L.b.add(G_BOX,'#f0ece0',-4+s*4.6,2.2,-3.22,0,0,s*.72,.16,4.6,.1).add(G_BOX,'#f0ece0',-4+s*4.6,2.2,-3.21,0,0,-s*.72,.16,4.6,.1);
+    L.sign(signTex([['GARY\'S','#fff'],['GUTS • FEATHERS • EGGS','#ffd23c',.5]],{bg:'#5a1610'}),-4,8.1,-3.25,4.4,1.5,0);
+    for(let i=0;i<4;i++)L.brk('hay',-9.4+(i%2)*1.7,-14+(i>>1)*1.7,i);L.brk('hay',7,-13,1);L.brk('hay',8.4,-11.6,2);L.brk('crate',.8,-14.4,.3);L.brk('drum',2.2,-14.6);
+    for(let i=0;i<23;i++)if(i*2.6-29>-29)L.brk('fence',-28.4+i*2.6,23.4,PI/2,{c:'#a98254',sy:.7});for(let i=0;i<18;i++){L.brk('fence',30.4,-21.6+i*2.6,0,{c:'#a98254',sy:.7});if(Math.abs(-21.6+i*2.6+11)>4)L.brk('fence',-30.4,-21.6+i*2.6,0,{c:'#a98254',sy:.7})}for(let i=0;i<23;i++)L.brk('fence',-28.4+i*2.6,-23.4,PI/2,{c:'#a98254',sy:.7});
+    // hog pen, feeder, deer stand
+    L.m('wood').box(17,0,12,.18,3.4,.18,'#6b5238').box(19.6,0,12,.18,3.4,.18,'#6b5238').box(17,0,14.6,.18,3.4,.18,'#6b5238').box(19.6,0,14.6,.18,3.4,.18,'#6b5238').box(18.3,3.3,13.3,3.2,.16,3.2,'#7d6242').box(18.3,3.46,14.8,3.2,1,.1,'#7d6242').box(18.3,3.46,11.8,3.2,1,.1,'#7d6242').box(19.85,3.46,13.3,.1,1,3.2,'#7d6242');L.plat(18.3,13.3,3.2,3.2,3.48);L.m('wood').b.add(G_BOX,'#7d6242',15.4,1.7,13.3,0,0,-.9,.14,4.3,1);L.plat(15,13.3,4,1.2,.2,3.4,PI/2);
+    L.m('metal').sbox(14,.9,-6,1.3,1.5,1.3,'#7a8a6a').b.cyl(14,.3,-6,.16,.6,'#555');L.m('plain');for(let i=0;i<14;i++)L.b.sph(14+Math.cos(i*2.4)*(1+i*.1),.06,-6+Math.sin(i*2.4)*(1+i*.1),.05,'#e8c040');
+    for(let r=0;r<3;r++)for(let i=0;i<12;i++)L.brk('corn',5+i*1.05,17+r*1.7,i*1.7,{sy:.85});
+    L.m('wood').box(9,0,3,2.6,.9,1.2,'#7d6242').box(9,.9,3,2.8,.08,1.4,'#6b5238');L.m('plain').box(8.4,.98,3,.5,.14,.4,'#b33').box(9.6,.98,3,.24,.3,.24,'#d8d8d0');
+    L.spot('gary',5.6,3.4,-PI/2);L.spot('gary_c',2,8);L.spot('gary_truck',-14,4);L.spot('gary_gate',-27,-11);L.spot('gary_road',-80,-11);L.spot('gary_barn',-4,-9);L.done();
+    {const t=SPOT.gary_road;billboardless(t.x+3,t.z-7)}}
   /* ---- Big Bass's loofah farm ---- */
   L=new Loc(-150,-210,0);W.farm=L;{
     L.m('plain').box(0,-.26,0,76,.3,30,'#6a4a2c');for(let r=0;r<9;r++)L.m('plain').box(-14,.02,-12.5+r*3.1,46,.1,.9,'#7d5a36');
